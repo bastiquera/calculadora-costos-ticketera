@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de costos · Ticketera Chile</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-soft: #f3f1ec;
+    --border: rgba(0,0,0,0.10);
+    --border-strong: rgba(0,0,0,0.20);
+    --text: #1a1a1a;
+    --text-muted: #6b6b6b;
+    --text-soft: #9a9a9a;
+    --info-bg: #E6F1FB;
+    --info-text: #0C447C;
+    --success: #0F6E56;
+    --danger: #A32D2D;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 2rem 1rem;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .container { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 500; margin: 0 0 0.5rem; }
+  .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 2rem; }
+  .section { margin: 1.5rem 0; }
+  .section-title {
+    font-size: 11px; color: var(--text-muted); margin-bottom: 12px;
+    text-transform: uppercase; letter-spacing: 0.8px; font-weight: 500;
+  }
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; color: var(--text-muted); }
+  .field input {
+    height: 36px; padding: 0 12px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    font-size: 14px; font-family: inherit; color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field input:hover { border-color: var(--border-strong); }
+  .field input:focus { outline: none; border-color: #185FA5; box-shadow: 0 0 0 3px rgba(24,95,165,0.12); }
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .metric {
+    background: var(--surface-soft);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+  .metric-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  .metric-value { font-size: 20px; font-weight: 500; }
+  .tool {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    margin-bottom: 10px;
+  }
+  .tool-head {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; gap: 12px;
+  }
+  .tool-name { font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .info-btn {
+    background: none; border: none; cursor: pointer;
+    padding: 3px; color: var(--text-soft);
+    display: inline-flex; align-items: center; border-radius: 4px;
+  }
+  .info-btn:hover { color: var(--info-text); background: var(--info-bg); }
+  .info-btn.open { color: var(--info-text); background: var(--info-bg); }
+  .info-content {
+    background: var(--info-bg); padding: 0 14px;
+    border-radius: var(--radius-md);
+    font-size: 13px; color: var(--info-text);
+    margin-top: 0; line-height: 1.6;
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.25s ease, padding 0.25s ease, margin-top 0.25s ease;
+  }
+  .info-content.open { max-height: 500px; padding: 12px 14px; margin-top: 10px; }
+  .info-content strong { font-weight: 500; }
+  .tool-cost { font-size: 17px; font-weight: 500; text-align: right; }
+  .tool-cost-sub { font-size: 11px; color: var(--text-soft); text-align: right; margin-top: 2px; }
+  .tool-detail { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+  .final {
+    background: var(--surface-soft);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    margin-top: 16px;
+  }
+  .final-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0; font-size: 13px;
+  }
+  .final-row .lbl { color: var(--text-muted); }
+  .final-row .val { font-weight: 500; }
+  .final-row.total {
+    border-top: 0.5px solid var(--border);
+    padding-top: 12px; margin-top: 8px; font-size: 16px;
+  }
+  .final-row.total .lbl { color: var(--text); font-weight: 500; }
+  .final-row.total .val { font-size: 18px; }
+  .pos { color: var(--success); }
+  .neg { color: var(--danger); }
+  .note {
+    font-size: 11px; color: var(--text-soft);
+    margin-top: 10px; line-height: 1.5;
+  }
+  .footer {
+    margin-top: 3rem; padding-top: 1.5rem;
+    border-top: 0.5px solid var(--border);
+    font-size: 12px; color: var(--text-soft); text-align: center;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a1a; --surface: #242424; --surface-soft: #2a2a2a;
+      --border: rgba(255,255,255,0.10); --border-strong: rgba(255,255,255,0.25);
+      --text: #f0f0f0; --text-muted: #a0a0a0; --text-soft: #707070;
+      --info-bg: #0C447C; --info-text: #B5D4F4;
+      --success: #5DCAA5; --danger: #F09595;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Calculadora de costos · Ticketera Chile</h1>
+<div class="subtitle">Estima tus costos mensuales por herramientas, IVA y comisión de Flow según tu volumen de ventas.</div>
+
+<div class="section">
+  <div class="section-title">Tu escenario mensual</div>
+  <div class="inputs-grid">
+    <div class="field"><label>Eventos / mes</label><input type="number" id="i-eventos" value="10" min="1" step="1"></div>
+    <div class="field"><label>Tickets / evento</label><input type="number" id="i-tpe" value="200" min="1" step="10"></div>
+    <div class="field"><label>Precio ticket (CLP)</label><input type="number" id="i-precio" value="15000" min="500" step="500"></div>
+    <div class="field"><label>Tu comisión (%)</label><input type="number" id="i-comision" value="9" min="0" step="0.5"></div>
+    <div class="field"><label>Visitas web / mes</label><input type="number" id="i-visitas" value="40000" min="0" step="1000"></div>
+    <div class="field"><label>USD a CLP</label><input type="number" id="i-rate" value="940" min="500" step="10"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Tu volumen y revenue bruto</div>
+  <div class="metrics-row">
+    <div class="metric"><div class="metric-label">Tickets vendidos</div><div class="metric-value" id="m-tickets">2.000</div></div>
+    <div class="metric"><div class="metric-label">Volumen transado</div><div class="metric-value" id="m-volumen">$30.000.000</div></div>
+    <div class="metric"><div class="metric-label">Tu revenue bruto</div><div class="metric-value" id="m-revenue">$2.700.000</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Costos de herramientas</div>
+
+  <div class="tool">
+    <div class="tool-head">
+      <div class="tool-name">Vercel Pro <button class="info-btn" data-info="v" aria-label="Más info"><i class="ti ti-info-circle" style="font-size:16px"></i></button></div>
+      <div><div class="tool-cost" id="c-vercel">USD 20</div><div class="tool-cost-sub" id="c-vercel-clp">$18.800 CLP</div></div>
+    </div>
+    <div class="tool-detail" id="d-vercel"></div>
+    <div class="info-content" id="info-v">
+      <strong>Para qué sirve.</strong> Hosting del frontend web (Next.js, React). Tu sitio en una CDN global con SSL, deploys automáticos desde GitHub, dominio custom y previews por cada cambio. Es la cara visible donde compran las entradas.<br><br>
+      <strong>Cómo escala el costo.</strong> Plan Pro $20/mes incluye 1 TB de bandwidth y 1 millón de invocaciones de functions. Cada visita carga ~1,5 MB en promedio (HTML + CSS + JS + imágenes del evento). Si recibes 700.000 page-views/mes ya estás cerca del límite. Sobre 1 TB se paga $0,15 por GB extra.<br><br>
+      <strong>Ejemplo.</strong> Un festival con 50.000 compradores potenciales mirando la página durante una semana puede generar 200.000 page-views y consumir ~290 GB de bandwidth en pocos días, todavía dentro de Pro. Si llegas a 5 festivales así en un mes, ahí sí te pasas y pagas overage.
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="tool-head">
+      <div class="tool-name">Firebase Blaze <button class="info-btn" data-info="f" aria-label="Más info"><i class="ti ti-info-circle" style="font-size:16px"></i></button></div>
+      <div><div class="tool-cost" id="c-firebase">USD 0</div><div class="tool-cost-sub" id="c-firebase-clp">dentro de free tier</div></div>
+    </div>
+    <div class="tool-detail" id="d-firebase"></div>
+    <div class="info-content" id="info-f">
+      <strong>Para qué sirve.</strong> Backend completo en una sola plataforma: base de datos (Firestore), autenticación de usuarios, almacenamiento de archivos (PDFs de tickets, QRs), Cloud Functions para procesar webhooks de pago de Flow y emisión de tickets.<br><br>
+      <strong>Cómo escala el costo.</strong> Firestore te da gratis 50.000 lecturas y 20.000 escrituras por día. Sobre eso: $0,06 por cada 100K lecturas extra y $0,18 por cada 100K escrituras extra. Auth gratis hasta 50.000 usuarios activos por mes. Cloud Functions: 2 millones de invocaciones gratis al mes.<br><br>
+      <strong>Ejemplo.</strong> Cada visita a la web genera ~5 lecturas (listado de eventos, detalles, disponibilidad). Cada venta genera ~10 escrituras (orden, ticket, usuario, pago, notificación). Con 40.000 visitas y 2.000 ventas estás en 260K lecturas y 20K escrituras al mes, dentro del free tier. Si saltas a 200.000 visitas y 10.000 ventas, ya pagas overage modesto (~USD 2-5/mes).
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="tool-head">
+      <div class="tool-name">Resend <button class="info-btn" data-info="r" aria-label="Más info"><i class="ti ti-info-circle" style="font-size:16px"></i></button></div>
+      <div><div class="tool-cost" id="c-resend">USD 20</div><div class="tool-cost-sub" id="c-resend-clp">$18.800 CLP</div></div>
+    </div>
+    <div class="tool-detail" id="d-resend"></div>
+    <div class="info-content" id="info-r">
+      <strong>Para qué sirve.</strong> Envío de emails transaccionales: confirmación de compra con el ticket en PDF adjunto, recordatorio el día previo al evento, comprobante de pago, recuperación de contraseña, notificaciones de cambios. Sin esto, el comprador no recibe su entrada.<br><br>
+      <strong>Cómo escala el costo.</strong> Free: 3.000 emails/mes (máx 100/día). Pro: USD 20/mes por 50.000 emails. Sobre 50K subes a USD 35 (100K) o USD 90 (250K).<br><br>
+      <strong>Ejemplo.</strong> Por cada venta envías ~3 emails (confirmación + recordatorio 24h antes + agradecimiento post-evento). Con 2.000 ventas mensuales son 6.000 emails, te pasas del free tier de 3K y pasas a Pro. El límite diario de 100/día también pega: si vendes 200 tickets el viernes de release, ya superas el cap del free tier ese día. Por eso Pro desde el día uno.
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="tool-head">
+      <div class="tool-name">Railway <button class="info-btn" data-info="rw" aria-label="Más info"><i class="ti ti-info-circle" style="font-size:16px"></i></button></div>
+      <div><div class="tool-cost" id="c-railway">USD 20</div><div class="tool-cost-sub" id="c-railway-clp">$18.800 CLP</div></div>
+    </div>
+    <div class="tool-detail" id="d-railway">Backend always-on para webhooks de Flow, generación de QR y jobs en cola</div>
+    <div class="info-content" id="info-rw">
+      <strong>Para qué sirve.</strong> Hosting de un backend dedicado siempre encendido. Útil cuando Cloud Functions de Firebase se queda corta: procesar webhooks de Flow con baja latencia, correr workers en cola, generar PDFs de tickets pesados, integrar con APIs externas que requieren conexión persistente.<br><br>
+      <strong>Cómo escala el costo.</strong> Plan Hobby USD 5/mes con USD 5 de crédito de uso, luego se cobra por consumo: USD 0,000463 por vCPU-minuto y USD 0,000231 por GB-minuto de RAM. Un servicio pequeño 0,5 vCPU + 0,5 GB RAM always-on cuesta ~USD 15/mes de uso → bill total ~USD 20/mes.<br><br>
+      <strong>Cuándo NO lo necesitas.</strong> Si tu backend cabe entero en Cloud Functions de Firebase (lo cual aplica para un MVP de ticketera), puedes saltarte Railway y ahorrar USD 20/mes. Es opcional en validación temprana.
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="tool-head">
+      <div class="tool-name">Dominio .cl <button class="info-btn" data-info="d" aria-label="Más info"><i class="ti ti-info-circle" style="font-size:16px"></i></button></div>
+      <div><div class="tool-cost">CLP 833</div><div class="tool-cost-sub">$10.000 / año</div></div>
+    </div>
+    <div class="tool-detail">Costo amortizado mensual de tu dominio .cl en NIC Chile</div>
+    <div class="info-content" id="info-d">
+      <strong>Para qué sirve.</strong> Tu dirección web pública (ej. tuticketera.cl). Sin dominio propio no eres percibido como serio, y los proveedores de pago como Flow exigen dominio comercial registrado.<br><br>
+      <strong>Cómo escala el costo.</strong> Plano: $10.000 CLP al año en NIC Chile (nic.cl), renovable indefinidamente. No escala con tráfico ni usuarios. SSL es gratis vía Vercel o Cloudflare. Si quieres .com adicional para internacional son USD 12-15/año extra.
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Pasarela de pago Flow</div>
+  <div class="tool">
+    <div class="tool-head">
+      <div class="tool-name">Flow <button class="info-btn" data-info="fl" aria-label="Más info"><i class="ti ti-info-circle" style="font-size:16px"></i></button></div>
+      <div><div class="tool-cost" id="c-flow">$867.000 CLP</div><div class="tool-cost-sub">2,89% + IVA del volumen</div></div>
+    </div>
+    <div class="tool-detail" id="d-flow"></div>
+    <div class="info-content" id="info-fl">
+      <strong>Para qué sirve.</strong> Procesa los pagos con tarjeta de crédito/débito y transferencia. Flow es un agregador que te conecta con Webpay/Transbank, Mercado Pago, Khipu y transferencias sin que tengas que afiliarte directamente a cada uno. Liquida la plata a tu cuenta bancaria.<br><br>
+      <strong>Cómo escala el costo.</strong> Cobra 2,89% + IVA por cada transacción exitosa. No hay costo fijo mensual ni de setup. El IVA chileno (19%) se suma a la comisión, dejando el costo efectivo en ~3,44% del volumen transado.<br><br>
+      <strong>Ejemplo.</strong> Si vendes $30.000.000 CLP en tickets, Flow se lleva $867.000 + $164.730 IVA = $1.031.730 CLP. Si pasas a $300.000.000 CLP de volumen, Flow se lleva $10.317.300. A volúmenes altos vale la pena negociar tarifas o migrar a Transbank directo (1,5-2,5%).
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Resumen final</div>
+  <div class="final">
+    <div class="final-row"><span class="lbl">Subtotal herramientas (USD)</span><span class="val" id="r-tools-usd">USD 60</span></div>
+    <div class="final-row"><span class="lbl">Subtotal herramientas (CLP)</span><span class="val" id="r-tools-clp">$56.400</span></div>
+    <div class="final-row"><span class="lbl">+ Dominio</span><span class="val">$833</span></div>
+    <div class="final-row"><span class="lbl">+ IVA 19% sobre servicios extranjeros</span><span class="val" id="r-iva-tools">$10.716</span></div>
+    <div class="final-row"><span class="lbl">Comisión Flow (2,89%)</span><span class="val" id="r-flow">$867.000</span></div>
+    <div class="final-row"><span class="lbl">+ IVA 19% sobre Flow</span><span class="val" id="r-iva-flow">$164.730</span></div>
+    <div class="final-row total"><span class="lbl">Costo total mensual</span><span class="val neg" id="r-total">$1.099.679</span></div>
+    <div class="final-row"><span class="lbl">Tu revenue bruto</span><span class="val pos" id="r-revenue">$2.700.000</span></div>
+    <div class="final-row total"><span class="lbl">Margen neto</span><span class="val pos" id="r-margen">$1.600.321</span></div>
+    <div class="final-row"><span class="lbl">Margen sobre revenue</span><span class="val" id="r-margen-pct">59%</span></div>
+  </div>
+  <div class="note">Estimaciones referenciales. No incluye sueldos, contabilidad, patente municipal, marketing, ni renta corporativa (25% adicional si declaras utilidades). IVA aplica a servicios digitales extranjeros desde Ley 21.210 (2020).</div>
+</div>
+
+<div class="footer">
+  Calculadora generada para evaluar un proyecto tipo ticketera en Chile. Precios actualizados a 2026, referenciales.
+</div>
+
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const fmtCLP = n => '$' + Math.round(n).toLocaleString('es-CL');
+  const fmtUSD = n => 'USD ' + (n < 10 ? n.toFixed(2) : Math.round(n));
+  const fmtNum = n => Math.round(n).toLocaleString('es-CL');
+
+  document.querySelectorAll('.info-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.info;
+      const content = $('info-' + key);
+      const isOpen = content.classList.toggle('open');
+      btn.classList.toggle('open', isOpen);
+    });
+  });
+
+  function calc(){
+    const eventos = +$('i-eventos').value || 0;
+    const tpe = +$('i-tpe').value || 0;
+    const precio = +$('i-precio').value || 0;
+    const comision = +$('i-comision').value || 0;
+    const visitas = +$('i-visitas').value || 0;
+    const rate = +$('i-rate').value || 940;
+
+    const tickets = eventos * tpe;
+    const volumen = tickets * precio;
+    const revenue = volumen * (comision / 100);
+
+    $('m-tickets').textContent = fmtNum(tickets);
+    $('m-volumen').textContent = fmtCLP(volumen);
+    $('m-revenue').textContent = fmtCLP(revenue);
+
+    // Vercel
+    const pageviews = visitas * 3;
+    const bandwidthGB = (pageviews * 1.5) / 1024;
+    const vercelOverage = Math.max(0, bandwidthGB - 1024) * 0.15;
+    const vercelUSD = 20 + vercelOverage;
+    $('c-vercel').textContent = fmtUSD(vercelUSD);
+    $('c-vercel-clp').textContent = fmtCLP(vercelUSD * rate) + ' CLP';
+    $('d-vercel').textContent = fmtNum(pageviews) + ' page-views · ' + bandwidthGB.toFixed(1) + ' GB de bandwidth';
+
+    // Firebase
+    const reads = visitas * 5 + tickets * 30;
+    const writes = tickets * 10;
+    const funcs = tickets * 5;
+    const storageGB = (tickets * 0.00003);
+    const freeReadsMo = 50000 * 30;
+    const freeWritesMo = 20000 * 30;
+    const freeFuncsMo = 2000000;
+    const freeStorageGB = 5;
+    const fbReadCost = Math.max(0, reads - freeReadsMo) / 100000 * 0.06;
+    const fbWriteCost = Math.max(0, writes - freeWritesMo) / 100000 * 0.18;
+    const fbFuncCost = Math.max(0, funcs - freeFuncsMo) / 1000000 * 0.40;
+    const fbStorageCost = Math.max(0, storageGB - freeStorageGB) * 0.026;
+    const firebaseUSD = fbReadCost + fbWriteCost + fbFuncCost + fbStorageCost;
+    $('c-firebase').textContent = firebaseUSD < 0.01 ? 'USD 0' : fmtUSD(firebaseUSD);
+    $('c-firebase-clp').textContent = firebaseUSD < 0.01 ? 'dentro de free tier' : fmtCLP(firebaseUSD * rate) + ' CLP';
+    $('d-firebase').textContent = fmtNum(reads) + ' lecturas · ' + fmtNum(writes) + ' escrituras · ' + fmtNum(funcs) + ' functions';
+
+    // Resend
+    const emails = tickets * 3 + Math.round(visitas * 0.05);
+    let resendUSD;
+    if (emails <= 3000) resendUSD = 0;
+    else if (emails <= 50000) resendUSD = 20;
+    else if (emails <= 100000) resendUSD = 35;
+    else if (emails <= 250000) resendUSD = 90;
+    else resendUSD = 90 + Math.ceil((emails - 250000) / 100000) * 50;
+    $('c-resend').textContent = resendUSD === 0 ? 'USD 0' : fmtUSD(resendUSD);
+    $('c-resend-clp').textContent = resendUSD === 0 ? 'dentro de free tier' : fmtCLP(resendUSD * rate) + ' CLP';
+    $('d-resend').textContent = fmtNum(emails) + ' emails / mes (3 por ticket vendido + 5% de visitantes)';
+
+    // Railway
+    const railwayUSD = 20;
+    $('c-railway').textContent = fmtUSD(railwayUSD);
+    $('c-railway-clp').textContent = fmtCLP(railwayUSD * rate) + ' CLP';
+
+    // Dominio
+    const dominioCLPmes = 10000 / 12;
+
+    // Flow
+    const flowRate = 0.0289;
+    const flowComCLP = volumen * flowRate;
+    const flowIVA = flowComCLP * 0.19;
+    $('c-flow').textContent = fmtCLP(flowComCLP);
+    $('d-flow').textContent = fmtNum(tickets) + ' transacciones × 2,89% sobre ' + fmtCLP(volumen);
+
+    // Totales
+    const toolsUSD = vercelUSD + firebaseUSD + resendUSD + railwayUSD;
+    const toolsCLP = toolsUSD * rate;
+    const ivaTools = toolsCLP * 0.19;
+    const totalCostoCLP = toolsCLP + dominioCLPmes + ivaTools + flowComCLP + flowIVA;
+    const margen = revenue - totalCostoCLP;
+    const margenPct = revenue > 0 ? (margen / revenue) * 100 : 0;
+
+    $('r-tools-usd').textContent = fmtUSD(toolsUSD);
+    $('r-tools-clp').textContent = fmtCLP(toolsCLP);
+    $('r-iva-tools').textContent = fmtCLP(ivaTools);
+    $('r-flow').textContent = fmtCLP(flowComCLP);
+    $('r-iva-flow').textContent = fmtCLP(flowIVA);
+    $('r-total').textContent = fmtCLP(totalCostoCLP);
+    $('r-revenue').textContent = fmtCLP(revenue);
+    const margenEl = $('r-margen');
+    margenEl.textContent = fmtCLP(margen);
+    margenEl.className = 'val ' + (margen >= 0 ? 'pos' : 'neg');
+    $('r-margen-pct').textContent = Math.round(margenPct) + '%';
+  }
+
+  document.querySelectorAll('input[type=number]').forEach(inp => inp.addEventListener('input', calc));
+  calc();
+})();
+</script>
+
+</body>
+</html>
